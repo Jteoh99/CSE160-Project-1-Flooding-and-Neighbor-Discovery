@@ -47,11 +47,8 @@ implementation{
    // This is a wrapper around the am sender, that adds queuing and delayed
    // sending
    command error_t SimpleSend.send(pack msg, uint16_t dest) {
-       // Only log non-beacon packets to reduce noise
-       if (!(msg.protocol == PROTOCOL_NEIGHBOR_DISCOVERY && msg.dest == 65535)) {
-            //dbg(FLOODING_CHANNEL, "SIMPLESEND: Node %hu queuing packet %hu->%hu (protocol=%hu) for dest %hu\n", 
-               //TOS_NODE_ID, msg.src, msg.dest, msg.protocol, dest);
-       }
+       // Silent operation - only log errors
+       // TCP debug messages are handled at the Transport layer
        
        // First we check to see if we have room in our queue. Since TinyOS is
        // designed for embedded systems, there is no dynamic memory. This forces

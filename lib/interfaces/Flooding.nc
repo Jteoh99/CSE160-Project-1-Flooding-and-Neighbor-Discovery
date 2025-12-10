@@ -13,6 +13,9 @@ interface Flooding{
   // Event signaled when a LinkState packet is received
   event void linkStateReceived(pack *packet);
   
+  // Event signaled when a TCP packet is received
+  event void tcpReceived(pack *packet);
+  
   // Event signaled when a packet needs routing (not flooding)
   event uint16_t routePacket(pack *packet);
 }

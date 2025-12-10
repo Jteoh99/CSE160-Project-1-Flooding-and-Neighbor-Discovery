@@ -106,9 +106,10 @@ implementation {
     // FLOODING_CHANNEL requirement: show packet received with source location
     // Skip logging beacon packets and routine LSA floods to reduce noise
     if (!(p->protocol == PROTOCOL_NEIGHBOR_DISCOVERY && p->dest == 65535) && 
-        !(p->protocol == PROTOCOL_LINKSTATE && p->dest == 65535)) {
-        dbg(FLOODING_CHANNEL, "RECEIVED: [%hu->%hu] at Node %hu from Node %hu (TTL=%hu, seq=%hu)\n", 
-            p->src, p->dest, TOS_NODE_ID, sender, p->TTL, p->seq);
+        !(p->protocol == PROTOCOL_LINKSTATE && p->dest == 65535) &&
+        p->protocol != PROTOCOL_TCP) {  // Also skip TCP packets - logged at Transport layer
+        dbg(FLOODING_CHANNEL, "RECEIVED: [%hu->%hu] at Node %hu from Node %hu (TTL=%hu, seq=%hu, protocol=%hu)\n", 
+            p->src, p->dest, TOS_NODE_ID, sender, p->TTL, p->seq, p->protocol);
     }
 
     // Duplicate suppression - check BEFORE any processing
@@ -170,6 +171,9 @@ implementation {
             TOS_NODE_ID, p->src);
         // Signal LinkState packet to upper layer
         signal Flooding.linkStateReceived(p);
+      } else if (p->protocol == PROTOCOL_TCP) {
+        // Signal TCP packet to upper layer (Transport) - debug handled there
+        signal Flooding.tcpReceived(p);
       }
       return msg;
     }

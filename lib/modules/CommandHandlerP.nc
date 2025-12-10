@@ -71,11 +71,71 @@ implementation{
                 break;
 
             case CMD_TEST_CLIENT:
-                signal CommandHandler.setTestClient();
+                // Payload format: dest(1) srcPort(1) destPort(1) transfer(2)
+                {
+                    uint16_t dest = buff[0];
+                    uint8_t srcPort = buff[1];
+                    uint8_t destPort = buff[2];
+                    uint16_t transfer = (buff[3] << 8) | buff[4];
+                    signal CommandHandler.setTestClient(dest, srcPort, destPort, transfer);
+                }
                 break;
 
             case CMD_TEST_SERVER:
-                signal CommandHandler.setTestServer();
+                // Payload format: port(1)
+                {
+                    uint8_t port = buff[0];
+                    signal CommandHandler.setTestServer(port);
+                }
+                break;
+
+            case CMD_CLIENT_CLOSE:
+                // Payload format: clientAddr(1) dest(1) srcPort(1) destPort(1)
+                {
+                    uint8_t clientAddr = buff[0];
+                    uint8_t dest = buff[1];
+                    uint8_t srcPort = buff[2];
+                    uint8_t destPort = buff[3];
+                    signal CommandHandler.setClientClose(clientAddr, dest, srcPort, destPort);
+                }
+                break;
+            
+            case CMD_HELLO:
+                // Payload format: usernameLen(1) username(var) clientPort(1)
+                {
+                    uint8_t usernameLen = buff[0];
+                    uint8_t* username = &buff[1];
+                    uint8_t clientPort = buff[1 + usernameLen];
+                    signal CommandHandler.hello(username, usernameLen, clientPort);
+                }
+                break;
+            
+            case CMD_MSG:
+                // Payload format: messageLen(1) message(var)
+                {
+                    uint8_t messageLen = buff[0];
+                    uint8_t* message = &buff[1];
+                    signal CommandHandler.msg(message, messageLen);
+                }
+                break;
+            
+            case CMD_WHISPER:
+                // Payload format: usernameLen(1) username(var) messageLen(1) message(var)
+                {
+                    uint8_t usernameLen = buff[0];
+                    uint8_t* username = &buff[1];
+                    uint8_t messageLen = buff[1 + usernameLen];
+                    uint8_t* message = &buff[2 + usernameLen];
+                    signal CommandHandler.whisper(username, usernameLen, message, messageLen);
+                }
+                break;
+            
+            case CMD_LISTUSR:
+                signal CommandHandler.listusr();
+                break;
+            
+            case CMD_APP_SERVER:
+                signal CommandHandler.setAppServer();
                 break;
 
             default:

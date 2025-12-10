@@ -6,6 +6,7 @@ enum{
     ROOT_SOCKET_ADDR = 255,
     ROOT_SOCKET_PORT = 255,
     SOCKET_BUFFER_SIZE = 128,
+    NULL_SOCKET = 255,
 };
 
 enum socket_state{
@@ -14,6 +15,7 @@ enum socket_state{
     ESTABLISHED,
     SYN_SENT,
     SYN_RCVD,
+    CLOSING,
 };
 
 
@@ -51,6 +53,11 @@ typedef struct socket_store_t{
 
     uint16_t RTT;
     uint8_t effectiveWindow;
+    
+    // Congestion control variables
+    uint8_t cwnd;           // Congestion window (in packets)
+    uint8_t ssthresh;       // Slow start threshold (in packets)
+    uint8_t dupAckCount;    // Duplicate ACK counter
 }socket_store_t;
 
 #endif

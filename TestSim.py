@@ -13,7 +13,15 @@ class TestSim:
     CMD_PING = 0
     CMD_NEIGHBOR_DUMP = 1
     CMD_LINKSTATE_DUMP = 2
-    CMD_ROUTE_DUMP=3
+    CMD_ROUTE_DUMP = 3
+    CMD_TEST_CLIENT = 4
+    CMD_TEST_SERVER = 5
+    CMD_CLIENT_CLOSE = 7
+    CMD_HELLO = 10
+    CMD_MSG = 11
+    CMD_WHISPER = 12
+    CMD_LISTUSR = 13
+    CMD_APP_SERVER = 14
 
     # CHANNELS - see includes/channels.h
     COMMAND_CHANNEL="command";
@@ -28,6 +36,7 @@ class TestSim:
 
     # Project 3
     TRANSPORT_CHANNEL="transport";
+    PROJECT3TGEN_CHANNEL="Project3TGen";
 
     # Personal Debuggin Channels for some of the additional models implemented.
     HASHMAP_CHANNEL="hashmap";
@@ -133,6 +142,53 @@ class TestSim:
     def routeDMP(self, destination):
         # Alias for cmdRouteDMP to match expected function name
         self.sendCMD(self.CMD_ROUTE_DUMP, destination, "routing command");
+    
+    def cmdTestServer(self, destination, port):
+        # Command to start test server
+        payload = chr(port)
+        self.sendCMD(self.CMD_TEST_SERVER, destination, payload);
+    
+    def cmdTestClient(self, source, dest, srcPort, destPort, transfer):
+        # Command to start test client
+        # Payload: dest(1) srcPort(1) destPort(1) transfer(2 bytes)
+        payload = chr(dest) + chr(srcPort) + chr(destPort) + chr(transfer >> 8) + chr(transfer & 0xFF)
+        self.sendCMD(self.CMD_TEST_CLIENT, source, payload);
+    
+    def cmdClientClose(self, clientAddr, dest, srcPort, destPort):
+        # Command to close client connection
+        # Payload: clientAddr(1) dest(1) srcPort(1) destPort(1)
+        payload = chr(clientAddr) + chr(dest) + chr(srcPort) + chr(destPort)
+        self.sendCMD(self.CMD_CLIENT_CLOSE, clientAddr, payload);
+    
+    def cmdAppServer(self, destination):
+        # Command to start chat server
+        self.sendCMD(self.CMD_APP_SERVER, destination, "app server");
+    
+    def cmdHello(self, source, username, clientPort):
+        # Command to connect to chat server
+        # Payload: usernameLen(1) username(var) clientPort(1)
+        usernameLen = len(username)
+        payload = chr(usernameLen) + username + chr(clientPort)
+        self.sendCMD(self.CMD_HELLO, source, payload);
+    
+    def cmdMsg(self, source, message):
+        # Command to send broadcast message
+        # Payload: messageLen(1) message(var)
+        messageLen = len(message)
+        payload = chr(messageLen) + message
+        self.sendCMD(self.CMD_MSG, source, payload);
+    
+    def cmdWhisper(self, source, username, message):
+        # Command to send whisper message
+        # Payload: usernameLen(1) username(var) messageLen(1) message(var)
+        usernameLen = len(username)
+        messageLen = len(message)
+        payload = chr(usernameLen) + username + chr(messageLen) + message
+        self.sendCMD(self.CMD_WHISPER, source, payload);
+    
+    def cmdListUsr(self, source):
+        # Command to request user list
+        self.sendCMD(self.CMD_LISTUSR, source, "listusr");
 
     def addChannel(self, channelName, out=sys.stdout):
         # print 'Adding Channel', channelName;  # Comment out for cleaner output

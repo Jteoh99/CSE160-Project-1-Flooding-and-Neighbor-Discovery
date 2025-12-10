@@ -44,4 +44,20 @@ implementation {
 
     // Use AM_FLOODING channel for Flooding module
     components new FloodingC(AM_FLOODING) as FloodingC;
+    
+    // Transport (TCP) component
+    components TransportC;
+    Node.Transport -> TransportC;
+    
+    // Timers for test server/client
+    components new TimerMilliC() as TestServerTimer;
+    components new TimerMilliC() as TestClientTimer;
+    Node.TestServerTimer -> TestServerTimer;
+    Node.TestClientTimer -> TestClientTimer;
+    
+    // Chat components
+    components ChatClientC;
+    components ChatServerC;
+    Node.ChatClient -> ChatClientC;
+    Node.ChatServer -> ChatServerC;
 }
